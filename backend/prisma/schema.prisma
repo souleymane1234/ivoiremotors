@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum VehicleStatus {
+  available
+  sold
+}
+
+enum RentStatus {
+  available
+  rented
+}
+
+enum ContactStatus {
+  nouveau
+  en_cours
+  contacte
+  cloture
+}
+
+enum ContactService {
+  vente
+  location
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admin_users")
+}
+
+model Vehicle {
+  id           String         @id @default(uuid())
+  slug         String         @unique
+  brand        String
+  model        String
+  year         Int
+  price        Int
+  mileage      Int
+  fuel         String
+  transmission String
+  color        String
+  bodyType     String         @map("body_type")
+  doors        Int            @default(5)
+  seats        Int            @default(5)
+  condition    String
+  status       VehicleStatus  @default(available)
+  forSale      Boolean        @default(true) @map("for_sale")
+  forRent      Boolean        @default(false) @map("for_rent")
+  rentalDailyPrice Int?       @map("rental_daily_price")
+  rentStatus   RentStatus     @default(available) @map("rent_status")
+  featured     Boolean        @default(false)
+  description  String         @db.Text
+  videoUrl     String?        @map("video_url") @db.Text
+  equipment    Json
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  images       VehicleImage[]
+  contacts     ContactRequest[]
+
+  @@index([status])
+  @@index([featured])
+  @@index([forSale])
+  @@index([forRent])
+  @@map("vehicles")
+}
+
+model VehicleImage {
+  id        String   @id @default(uuid())
+  vehicleId String   @map("vehicle_id")
+  url       String   @db.Text
+  alt       String   @default("")
+  sortOrder Int      @default(0) @map("sort_order")
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at")
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@map("vehicle_images")
+}
+
+model ContactRequest {
+  id           String        @id @default(uuid())
+  fullName     String        @map("full_name")
+  phone        String
+  email        String?
+  vehicleId    String?       @map("vehicle_id")
+  vehicleLabel String?       @map("vehicle_label")
+  service      ContactService?
+  message      String        @db.Text
+  status       ContactStatus @default(nouveau)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  vehicle      Vehicle?      @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("contact_requests")
+}

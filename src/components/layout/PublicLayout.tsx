@@ -14,9 +14,9 @@ export function PublicLayout() {
   }, [location.pathname])
 
   return (
-    <div className="flex min-h-svh flex-col bg-ivory pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="flex min-h-svh min-w-0 flex-col bg-ivory pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
       <Header />
-      <main className={home ? 'flex-1' : 'flex-1 pt-14 lg:pt-20'}>
+      <main className={home ? 'min-w-0 flex-1' : 'min-w-0 flex-1 pt-[calc(3.5rem+env(safe-area-inset-top))] lg:pt-20'}>
         <Outlet />
       </main>
       <Footer />

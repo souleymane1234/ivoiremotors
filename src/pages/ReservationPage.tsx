@@ -137,7 +137,7 @@ export function ReservationPage() {
               <Textarea id="note" value={note} onChange={(event) => setNote(event.target.value)} />
             </div>
             {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit" className="w-fit justify-self-start" disabled={sending}>{sending ? 'Envoi…' : 'Envoyer la demande'}</Button>
+            <Button type="submit" className="w-full sm:w-fit sm:justify-self-start" disabled={sending}>{sending ? 'Envoi…' : 'Envoyer la demande'}</Button>
           </form>
         )}
         <aside className="h-fit bg-ink p-5 text-ivory md:p-6">
@@ -154,7 +154,7 @@ export function ReservationPage() {
               target="_blank"
               rel="noreferrer"
               variant="gold-ghost"
-              className="mt-6 w-fit"
+              className="mt-6 w-full sm:w-fit"
             >
               Écrire sur WhatsApp
             </ButtonAnchor>

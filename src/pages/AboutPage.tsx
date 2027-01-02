@@ -24,9 +24,9 @@ export function AboutPage() {
             Ivoire Motors présente des véhicules récents et d’occasion contrôlés. Chaque fiche indique le prix de vente ou le tarif journalier, les photos et la disponibilité. La suite se passe avec l’équipe, au téléphone, sur WhatsApp ou au showroom.
           </p>
           <p className="mt-4 leading-8 text-muted">{company.address}</p>
-          <div className="mt-6 flex flex-wrap gap-2 md:mt-8 md:gap-3">
-            <ButtonLink to="/acheter">Voir la vente</ButtonLink>
-            <ButtonLink to="/louer" variant="ghost">Voir la location</ButtonLink>
+          <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap md:mt-8 md:gap-3">
+            <ButtonLink to="/acheter" className="w-full sm:w-auto">Voir la vente</ButtonLink>
+            <ButtonLink to="/louer" variant="ghost" className="w-full sm:w-auto">Voir la location</ButtonLink>
           </div>
         </div>
       </section>

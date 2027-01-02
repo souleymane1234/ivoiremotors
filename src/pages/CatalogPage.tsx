@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { NavLink, useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { Seo } from '../components/seo/Seo'
@@ -28,6 +28,15 @@ export function CatalogPage({ offer = 'sale' }: { offer?: OfferType }) {
 
   const search = params.toString()
 
+  useEffect(() => {
+    if (!filtersOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [filtersOpen])
+
   return (
     <>
       <Seo
@@ -50,10 +59,10 @@ export function CatalogPage({ offer = 'sale' }: { offer?: OfferType }) {
       />
       <section className="container-page py-6 md:py-14">
         <div className="mb-6 flex flex-wrap gap-2">
-          <NavLink to={{ pathname: '/acheter', search }} className={({ isActive }) => cn('px-4 py-2 text-sm font-semibold', isActive || !isRent ? 'bg-ink text-ivory' : 'bg-white text-muted')}>
+          <NavLink to={{ pathname: '/acheter', search }} className={({ isActive }) => cn('inline-flex min-h-11 items-center px-4 text-sm font-semibold', isActive || !isRent ? 'bg-ink text-ivory' : 'bg-white text-muted')}>
             Vente
           </NavLink>
-          <NavLink to={{ pathname: '/louer', search }} className={({ isActive }) => cn('px-4 py-2 text-sm font-semibold', isActive || isRent ? 'bg-ink text-ivory' : 'bg-white text-muted')}>
+          <NavLink to={{ pathname: '/louer', search }} className={({ isActive }) => cn('inline-flex min-h-11 items-center px-4 text-sm font-semibold', isActive || isRent ? 'bg-ink text-ivory' : 'bg-white text-muted')}>
             Location
           </NavLink>
         </div>
@@ -73,7 +82,7 @@ export function CatalogPage({ offer = 'sale' }: { offer?: OfferType }) {
             <option value="price_asc">{isRent ? 'Tarif croissant' : 'Prix croissant'}</option>
             <option value="price_desc">{isRent ? 'Tarif décroissant' : 'Prix décroissant'}</option>
           </Select>
-          <button type="button" className="inline-flex h-10 items-center justify-center gap-2 border border-black/10 bg-white px-3 text-sm font-semibold md:h-11 lg:hidden" onClick={() => setFiltersOpen(true)}>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 border border-black/10 bg-white px-3 text-sm font-semibold lg:hidden" onClick={() => setFiltersOpen(true)}>
             <SlidersHorizontal size={16} />
             Filtres
           </button>
@@ -86,19 +95,23 @@ export function CatalogPage({ offer = 'sale' }: { offer?: OfferType }) {
             <aside
               className={
                 filtersOpen
-                  ? 'fixed inset-0 z-50 overflow-y-auto bg-ink/50 lg:static lg:z-auto lg:overflow-visible lg:bg-transparent'
+                  ? 'fixed inset-0 z-[60] overflow-y-auto bg-ink/50 lg:static lg:z-auto lg:overflow-visible lg:bg-transparent'
                   : 'hidden lg:block'
               }
+              onClick={() => setFiltersOpen(false)}
             >
-              <div className={filtersOpen ? 'ml-auto min-h-full w-[min(100%,380px)] bg-ivory p-4 lg:ml-0 lg:w-auto lg:bg-transparent lg:p-0' : undefined}>
+              <div
+                className={filtersOpen ? 'ml-auto flex min-h-full w-[min(100%,380px)] flex-col bg-ivory p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:ml-0 lg:w-auto lg:bg-transparent lg:p-0' : undefined}
+                onClick={(event) => event.stopPropagation()}
+              >
                 {filtersOpen ? (
                   <div className="mb-3 flex justify-end lg:hidden">
-                    <button type="button" className="text-sm font-semibold" onClick={() => setFiltersOpen(false)}>Fermer</button>
+                    <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold" onClick={() => setFiltersOpen(false)}>Fermer</button>
                   </div>
                 ) : null}
                 <CatalogFilters vehicles={listed} filters={filters} offer={offer} onChange={updateFilters} />
                 {filtersOpen ? (
-                  <button type="button" className="mt-4 h-11 w-full bg-ink text-sm font-semibold text-ivory lg:hidden" onClick={() => setFiltersOpen(false)}>
+                  <button type="button" className="sticky bottom-3 mt-4 min-h-11 w-full bg-ink text-sm font-semibold text-ivory lg:hidden" onClick={() => setFiltersOpen(false)}>
                     Voir les résultats
                   </button>
                 ) : null}

@@ -46,9 +46,22 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   })
 }
 
+function resolveMediaUrl(url: string): string {
+  const api = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+  if (!api || !url.includes('/uploads/')) return url
+  try {
+    const parsed = new URL(url, api)
+    if (parsed.pathname.startsWith('/uploads/')) return `${api}${parsed.pathname}`
+  } catch {
+    return url
+  }
+  return url
+}
+
 export function optimizedImageUrl(url: string, width = 1200): string {
-  if (!url.includes('images.unsplash.com')) return url
-  const parsed = new URL(url)
+  const resolved = resolveMediaUrl(url)
+  if (!resolved.includes('images.unsplash.com')) return resolved
+  const parsed = new URL(resolved)
   parsed.searchParams.set('auto', 'format')
   parsed.searchParams.set('fit', 'crop')
   parsed.searchParams.set('w', String(width))

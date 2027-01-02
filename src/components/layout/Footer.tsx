@@ -13,29 +13,29 @@ export function Footer() {
         </div>
         <div>
           <h2 className="text-xs tracking-[0.2em] text-gold uppercase">Navigation</h2>
-          <ul className="mt-5 space-y-3 text-sm text-ivory/80">
-            <li><Link to="/" className="hover:text-gold">Accueil</Link></li>
-            <li><Link to="/acheter" className="hover:text-gold">Acheter une voiture</Link></li>
-            <li><Link to="/louer" className="hover:text-gold">Louer une voiture</Link></li>
-            <li><Link to="/a-propos" className="hover:text-gold">À propos</Link></li>
-            <li><Link to="/contact" className="hover:text-gold">Contact</Link></li>
+          <ul className="mt-4 grid gap-1 text-sm text-ivory/80">
+            <li><Link to="/" className="inline-flex min-h-11 items-center hover:text-gold">Accueil</Link></li>
+            <li><Link to="/acheter" className="inline-flex min-h-11 items-center hover:text-gold">Acheter une voiture</Link></li>
+            <li><Link to="/louer" className="inline-flex min-h-11 items-center hover:text-gold">Louer une voiture</Link></li>
+            <li><Link to="/a-propos" className="inline-flex min-h-11 items-center hover:text-gold">À propos</Link></li>
+            <li><Link to="/contact" className="inline-flex min-h-11 items-center hover:text-gold">Contact</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="text-xs tracking-[0.2em] text-gold uppercase">Informations</h2>
-          <ul className="mt-5 space-y-3 text-sm text-ivory/80">
-            <li><Link to="/faq" className="hover:text-gold">FAQ</Link></li>
-            <li><Link to="/conditions-location" className="hover:text-gold">Conditions de location</Link></li>
-            <li><Link to="/confidentialite" className="hover:text-gold">Politique de confidentialité</Link></li>
+          <ul className="mt-4 grid gap-1 text-sm text-ivory/80">
+            <li><Link to="/faq" className="inline-flex min-h-11 items-center hover:text-gold">FAQ</Link></li>
+            <li><Link to="/conditions-location" className="inline-flex min-h-11 items-center hover:text-gold">Conditions de location</Link></li>
+            <li><Link to="/confidentialite" className="inline-flex min-h-11 items-center hover:text-gold">Politique de confidentialité</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="text-xs tracking-[0.2em] text-gold uppercase">Showroom</h2>
-          <ul className="mt-5 space-y-3 text-sm leading-6 text-ivory/80">
-            <li>{company.address}</li>
-            <li><a href={telUrl()} className="hover:text-gold">{company.phoneDisplay}</a></li>
-            <li><a href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" className="hover:text-gold">WhatsApp {company.whatsappDisplay}</a></li>
-            <li><a href={`mailto:${company.email}`} className="hover:text-gold">{company.email}</a></li>
+          <ul className="mt-4 grid gap-1 text-sm leading-6 text-ivory/80">
+            <li className="py-2">{company.address}</li>
+            <li><a href={telUrl()} className="inline-flex min-h-11 items-center hover:text-gold">{company.phoneDisplay}</a></li>
+            <li><a href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-gold">WhatsApp {company.whatsappDisplay}</a></li>
+            <li><a href={`mailto:${company.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">{company.email}</a></li>
           </ul>
         </div>
       </div>

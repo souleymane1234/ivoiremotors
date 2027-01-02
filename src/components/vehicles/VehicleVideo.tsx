@@ -5,7 +5,7 @@ export function VehicleVideo({ url, title, compact = false }: { url: string; tit
   if (!video) return null
 
   return (
-    <section className={compact ? '' : 'mt-14'}>
+    <section className={compact ? '' : 'mt-8 md:mt-14'}>
       {compact ? null : (
         <>
           <h2 className="font-display text-2xl md:text-4xl">Vidéo</h2>

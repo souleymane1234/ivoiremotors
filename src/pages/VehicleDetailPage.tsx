@@ -8,6 +8,7 @@ import { ButtonAnchor, ButtonLink } from '../components/ui/Button'
 import { useApp } from '../hooks/useApp'
 import { formatDailyPrice, formatMileage, formatPrice, vehicleTitle } from '../lib/format'
 import { catalogPrice, isAvailableForRent, isAvailableForSale, offerFromSearch } from '../lib/offers'
+import { orderedVehicleImages, vehiclePrimaryImage } from '../lib/vehicleImages'
 import { rentalInquiryMessage, telUrl, vehicleInquiryMessage, whatsappUrl } from '../lib/whatsapp'
 import type { OfferType } from '../types'
 
@@ -48,21 +49,21 @@ export function VehicleDetailPage() {
 
   return (
     <>
-      <Seo title={`${title} | Ivoire Motors`} description={vehicle.description} path={`/vehicules/${vehicle.slug}`} image={vehicle.images[0]?.url} />
-      <article className="container-page py-6 md:py-14">
-        <p className="text-sm text-muted">
+      <Seo title={`${title} | Ivoire Motors`} description={vehicle.description} path={`/vehicules/${vehicle.slug}`} image={vehiclePrimaryImage(vehicle)?.url} />
+      <article className="container-page min-w-0 py-6 md:py-14">
+        <p className="text-sm leading-6 break-words text-muted">
           <Link to={offer === 'rent' ? '/louer' : '/acheter'} className="hover:text-ink">{offer === 'rent' ? 'Location' : 'Vente'}</Link>
           <span> / {title}</span>
         </p>
-        <div className="mt-4 grid items-start gap-6 md:mt-6 md:gap-10 lg:grid-cols-[1.4fr_0.8fr]">
-          <PhotoGallery images={vehicle.images} title={title} />
-          <aside className="bg-white p-4 md:p-8 lg:sticky lg:top-28">
+        <div className="mt-4 grid min-w-0 items-start gap-6 md:mt-6 md:gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
+          <PhotoGallery images={orderedVehicleImages(vehicle.images)} title={title} />
+          <aside className="min-w-0 bg-white p-4 md:p-8 lg:sticky lg:top-28">
             <div className="flex flex-wrap gap-2">
               <OfferBadge offer={offer} />
               <VehicleStatusBadges vehicle={vehicle} offer={offer} />
             </div>
             <p className="mt-5 text-xs tracking-[0.2em] text-muted uppercase">{vehicle.brand}</p>
-            <h1 className="mt-2 font-display text-[1.85rem] leading-none md:text-5xl">{vehicle.model}</h1>
+            <h1 className="mt-2 font-display text-[1.85rem] leading-tight break-words md:text-5xl md:leading-none">{vehicle.model}</h1>
             <p className="mt-3 text-sm text-muted">{vehicle.year} · {vehicle.condition}</p>
             <p className="mt-4 font-display text-2xl md:mt-6 md:text-4xl">{offer === 'rent' ? formatDailyPrice(price) : formatPrice(price)}</p>
             {vehicle.for_sale && vehicle.for_rent ? (
@@ -79,19 +80,19 @@ export function VehicleDetailPage() {
                 ))}
               </div>
             ) : null}
-            <div className="mt-6 flex flex-col items-start gap-2">
-              <ButtonAnchor href={whatsappUrl(message)} target="_blank" rel="noreferrer" variant="whatsapp">
+            <div className="mt-6 grid gap-2">
+              <ButtonAnchor href={whatsappUrl(message)} target="_blank" rel="noreferrer" variant="whatsapp" className="w-full">
                 <MessageCircle size={16} /> Contacter sur WhatsApp
               </ButtonAnchor>
-              <ButtonAnchor href={telUrl()} variant="dark">
+              <ButtonAnchor href={telUrl()} variant="dark" className="w-full">
                 <Phone size={16} /> Appeler maintenant
               </ButtonAnchor>
               {offer === 'rent' ? (
-                <ButtonLink to={available ? `/reservation?vehicule=${vehicle.slug}` : '/louer'} variant={available ? 'primary' : 'ghost'}>
+                <ButtonLink to={available ? `/reservation?vehicule=${vehicle.slug}` : '/louer'} variant={available ? 'primary' : 'ghost'} className="w-full">
                   {available ? 'Demander une réservation' : 'Véhicule déjà loué'}
                 </ButtonLink>
               ) : (
-                <ButtonLink to={`/contact?service=vente&vehicule=${vehicle.slug}`} variant="secondary">
+                <ButtonLink to={`/contact?service=vente&vehicule=${vehicle.slug}`} variant="secondary" className="w-full">
                   Demander des informations
                 </ButtonLink>
               )}
@@ -102,7 +103,7 @@ export function VehicleDetailPage() {
 
         {vehicle.video_url ? <VehicleVideo url={vehicle.video_url} title={title} /> : null}
 
-        <section className="mt-8 grid gap-8 md:mt-14 md:gap-10 lg:grid-cols-[1fr_0.8fr]">
+        <section className="mt-8 grid min-w-0 gap-8 md:mt-14 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)]">
           <div>
             <h2 className="font-display text-2xl md:text-4xl">Description</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-charcoal md:mt-4 md:text-base md:leading-8">{vehicle.description}</p>
@@ -111,9 +112,9 @@ export function VehicleDetailPage() {
             <h2 className="font-display text-2xl md:text-4xl">Caractéristiques</h2>
             <dl className="mt-4 grid grid-cols-2 gap-px bg-black/10">
               {specs.map(([label, value]) => (
-                <div key={label} className="bg-white p-4">
+                <div key={label} className="min-w-0 bg-white p-3 sm:p-4">
                   <dt className="text-xs tracking-[0.14em] text-muted uppercase">{label}</dt>
-                  <dd className="mt-1 font-medium">{value}</dd>
+                  <dd className="mt-1 font-medium break-words">{value}</dd>
                 </div>
               ))}
             </dl>

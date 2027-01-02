@@ -38,7 +38,7 @@ export function AdminRequestsPage({ mode }: { mode: 'reservations' | 'contacts' 
         path={reservations ? '/admin/reservations' : '/admin/demandes'}
         noIndex
       />
-      <h1 className="font-display text-5xl">{reservations ? 'Réservations' : 'Demandes de contact'}</h1>
+      <h1 className="font-display text-[1.85rem] leading-tight break-words md:text-5xl">{reservations ? 'Réservations' : 'Demandes de contact'}</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
         {reservations
           ? 'Une réservation confirmée ou refusée reste une réponse commerciale. Aucun paiement n’est associé.'
@@ -49,23 +49,23 @@ export function AdminRequestsPage({ mode }: { mode: 'reservations' | 'contacts' 
           <p className="bg-white p-6 text-muted">Aucune demande pour le moment.</p>
         ) : (
           items.map((contact) => (
-            <article key={contact.id} className="bg-white p-5">
+            <article key={contact.id} className="bg-white p-4 md:p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <h2 className="font-display text-3xl">{contact.full_name}</h2>
+                  <h2 className="font-display text-2xl break-words md:text-3xl">{contact.full_name}</h2>
                   <p className="mt-1 text-sm text-muted">{formatDate(contact.created_at)}</p>
                 </div>
                 {reservations ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="bg-ivory px-3 py-2 text-xs tracking-[0.14em] uppercase">{reservationLabel(contact.status)}</span>
-                    <Button type="button" onClick={() => void updateStatus(contact.id, 'contacte')}>Confirmer</Button>
-                    <Button type="button" variant="ghost" onClick={() => void updateStatus(contact.id, 'cloture')}>Refuser</Button>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                    <span className="col-span-2 inline-flex min-h-11 items-center bg-ivory px-3 text-xs tracking-[0.14em] uppercase sm:col-span-1">{reservationLabel(contact.status)}</span>
+                    <Button type="button" className="w-full sm:w-auto" onClick={() => void updateStatus(contact.id, 'contacte')}>Confirmer</Button>
+                    <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => void updateStatus(contact.id, 'cloture')}>Refuser</Button>
                   </div>
                 ) : (
                   <Select
                     value={contact.status}
                     onChange={(event) => void updateStatus(contact.id, event.target.value as ContactStatus)}
-                    className="md:w-44"
+                    className="w-full md:w-44"
                     aria-label="Statut de la demande"
                   >
                     {statuses.map((status) => (

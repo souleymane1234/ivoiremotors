@@ -34,9 +34,9 @@ export function AdminLoginPage() {
   return (
     <div className="flex min-h-svh items-center justify-center bg-ink px-4">
       <Seo title="Connexion admin | Ivoire Motors" description="Espace d’administration Ivoire Motors." path="/admin/login" noIndex />
-      <div className="w-full max-w-md bg-ivory p-8">
+      <div className="w-full max-w-md bg-ivory p-5 sm:p-8">
         <Logo />
-        <h1 className="mt-8 font-display text-4xl">Espace administration</h1>
+        <h1 className="mt-6 font-display text-3xl sm:mt-8 sm:text-4xl">Espace administration</h1>
         <p className="mt-2 text-sm text-muted">Véhicules, réservations, demandes et témoignages.</p>
         <form onSubmit={onSubmit} className="mt-6 grid gap-4">
           <div>
@@ -48,7 +48,7 @@ export function AdminLoginPage() {
             <Input id="password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
           </div>
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
-          <Button type="submit" disabled={loading}>{loading ? 'Connexion…' : 'Se connecter'}</Button>
+          <Button type="submit" className="w-full" disabled={loading}>{loading ? 'Connexion…' : 'Se connecter'}</Button>
         </form>
         <p className="mt-5 text-xs leading-5 text-muted">
           Compte de démonstration : {DEMO_ADMIN_EMAIL} / {DEMO_ADMIN_PASSWORD}

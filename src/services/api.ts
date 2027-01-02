@@ -1,4 +1,5 @@
 import { compressImage, compressImageToBlob } from '../lib/images'
+import { withVehicleImages } from '../lib/vehicleImages'
 import type {
   AdminSession,
   ContactInput,
@@ -100,19 +101,25 @@ async function fromApiOrLocal<T>(apiCall: () => Promise<T>, localCall: () => T |
   }
 }
 
+// L’API refuse plus de 12 fichiers par requête (FilesInterceptor).
+const UPLOAD_BATCH_SIZE = 6
+
 async function uploadFiles(files: File[]): Promise<string[]> {
-  if (!files.length) return []
-  const form = new FormData()
-  for (const file of files) {
-    const blob = await compressImageToBlob(file)
-    form.append('files', blob, `${crypto.randomUUID()}.jpg`)
+  const urls: string[] = []
+  for (let start = 0; start < files.length; start += UPLOAD_BATCH_SIZE) {
+    const form = new FormData()
+    for (const file of files.slice(start, start + UPLOAD_BATCH_SIZE)) {
+      const blob = await compressImageToBlob(file)
+      form.append('files', blob, `${crypto.randomUUID()}.jpg`)
+    }
+    const result = await request<{ urls: string[] }>('/admin/uploads', {
+      method: 'POST',
+      body: form,
+      timeoutMs: 60000,
+    })
+    urls.push(...result.urls)
   }
-  const result = await request<{ urls: string[] }>('/admin/uploads', {
-    method: 'POST',
-    body: form,
-    timeoutMs: 20000,
-  })
-  return result.urls
+  return urls
 }
 
 async function uploadVideo(file: File): Promise<string> {
@@ -126,22 +133,15 @@ async function uploadVideo(file: File): Promise<string> {
   return result.url
 }
 
-function withImages(input: VehicleInput, extraUrls: string[]): VehicleInput {
-  const urls = [...input.images.map((image) => image.url), ...extraUrls]
-  return {
-    ...input,
-    images: urls.map((url, index) => ({
-      url,
-      alt: input.images[index]?.alt || `${input.brand} ${input.model} — photo ${index + 1}`,
-      sort_order: index,
-      is_primary: index === 0,
-    })),
-  }
-}
-
-async function localVehicleWithFiles(input: VehicleInput, files: File[], save: (payload: VehicleInput) => Vehicle) {
+async function localVehicleWithFiles(
+  input: VehicleInput,
+  files: File[],
+  primaryFile: File | null | undefined,
+  save: (payload: VehicleInput) => Vehicle,
+) {
   const extra = files.length ? await Promise.all(files.map(compressImage)) : []
-  return save(withImages(input, extra))
+  const primaryUrl = primaryFile ? await compressImage(primaryFile) : null
+  return save(withVehicleImages(input, extra, primaryUrl))
 }
 
 export const api = {
@@ -190,29 +190,31 @@ export const api = {
     return uploadVideo(file)
   },
 
-  async createVehicle(input: VehicleInput, files: File[] = []): Promise<Vehicle> {
+  async createVehicle(input: VehicleInput, files: File[] = [], primaryFile?: File | null): Promise<Vehicle> {
     return fromApiOrLocal(
       async () => {
+        const [primaryUrl] = primaryFile ? await uploadFiles([primaryFile]) : []
         const uploaded = await uploadFiles(files)
         return request<Vehicle>('/admin/vehicles', {
           method: 'POST',
-          body: JSON.stringify(withImages(input, uploaded)),
+          body: JSON.stringify(withVehicleImages(input, uploaded, primaryUrl)),
         })
       },
-      () => localVehicleWithFiles(input, files, (payload) => localStore.createVehicle(payload)),
+      () => localVehicleWithFiles(input, files, primaryFile, (payload) => localStore.createVehicle(payload)),
     )
   },
 
-  async updateVehicle(id: string, input: VehicleInput, files: File[] = []): Promise<Vehicle> {
+  async updateVehicle(id: string, input: VehicleInput, files: File[] = [], primaryFile?: File | null): Promise<Vehicle> {
     return fromApiOrLocal(
       async () => {
+        const [primaryUrl] = primaryFile ? await uploadFiles([primaryFile]) : []
         const uploaded = await uploadFiles(files)
         return request<Vehicle>(`/admin/vehicles/${id}`, {
           method: 'PATCH',
-          body: JSON.stringify(withImages(input, uploaded)),
+          body: JSON.stringify(withVehicleImages(input, uploaded, primaryUrl)),
         })
       },
-      () => localVehicleWithFiles(input, files, (payload) => localStore.updateVehicle(id, payload)),
+      () => localVehicleWithFiles(input, files, primaryFile, (payload) => localStore.updateVehicle(id, payload)),
     )
   },
 

@@ -30,11 +30,11 @@ export function Header() {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition duration-300',
+        'fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition duration-300',
         solid ? 'border-b border-white/10 bg-ink/95 backdrop-blur' : 'bg-transparent',
       )}
     >
-      <div className="container-page flex h-14 items-center justify-between gap-4 lg:h-20">
+      <div className="container-page flex h-14 items-center justify-between gap-3 lg:h-20">
         <Logo />
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigation principale">
           {links.map((link) => (

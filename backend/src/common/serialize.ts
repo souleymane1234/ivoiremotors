@@ -29,7 +29,7 @@ export function serializeVehicle(vehicle: VehicleWithImages) {
     equipment: Array.isArray(vehicle.equipment) ? vehicle.equipment : [],
     images: vehicle.images
       .slice()
-      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder)
       .map((image) => ({
         id: image.id,
         vehicle_id: image.vehicleId,

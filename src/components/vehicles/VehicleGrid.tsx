@@ -12,7 +12,7 @@ export function VehicleGrid({ vehicles, offer }: { vehicles: Vehicle[]; offer: O
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid min-w-0 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
       {vehicles.map((vehicle) => (
         <VehicleCard key={vehicle.id} vehicle={vehicle} offer={offer} />
       ))}

@@ -39,7 +39,7 @@ export function QuickSearch({ vehicles }: { vehicles: Vehicle[] }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-2 gap-2 bg-ivory p-3 text-ink shadow-2xl sm:gap-3 sm:p-4 lg:grid-cols-[1fr_1fr_1.2fr_auto] lg:items-end lg:gap-4 lg:p-6">
+    <form onSubmit={onSubmit} className="grid min-w-0 grid-cols-2 gap-2 bg-ivory p-3 text-ink shadow-2xl sm:gap-3 sm:p-4 lg:grid-cols-[1fr_1fr_1.2fr_auto] lg:items-end lg:gap-4 lg:p-6">
       <div>
         <Label htmlFor="type">Type</Label>
         <Select

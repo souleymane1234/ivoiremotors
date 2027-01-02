@@ -87,7 +87,7 @@ export function HomePage() {
 
       <section className="relative min-h-[100svh] bg-ivory text-ink">
         <HeroMedia />
-        <div className="relative container-page flex min-h-[100svh] flex-col justify-end pt-20 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pt-28 lg:pb-14">
+        <div className="relative container-page flex min-h-[100svh] flex-col justify-end pt-[calc(4.5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pt-28 lg:pb-14">
           <div className="rise max-w-3xl">
             {/* <p className="text-[11px] tracking-[0.2em] text-gold-deep uppercase md:text-xs md:tracking-[0.28em]">Ivoire Motors · Abidjan</p>
             <h1 className="mt-3 font-display text-[1.85rem] leading-[1.02] font-medium text-ink md:mt-5 md:text-5xl lg:text-7xl">
@@ -96,12 +96,12 @@ export function HomePage() {
             <p className="mt-3 max-w-xl text-sm leading-6 text-ink md:mt-6 md:text-lg md:leading-7">
               Découvrez une sélection exclusive de véhicules à vendre et à louer, adaptée à toutes vos envies.
             </p> */}
-            <div className="mt-5 flex flex-wrap gap-2 md:mt-8 md:gap-3">
-              <ButtonLink to="/acheter" size="md" className="md:h-12 md:px-6 md:text-[15px]">Découvrir nos véhicules</ButtonLink>
-              <ButtonLink to="/louer" size="md" variant="secondary" className="md:h-12 md:px-6 md:text-[15px]">Louer une voiture</ButtonLink>
+            <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap md:mt-8 md:gap-3">
+              <ButtonLink to="/acheter" size="md" className="w-full sm:w-auto md:h-12 md:px-6 md:text-[15px]">Découvrir nos véhicules</ButtonLink>
+              <ButtonLink to="/louer" size="md" variant="secondary" className="w-full sm:w-auto md:h-12 md:px-6 md:text-[15px]">Louer une voiture</ButtonLink>
             </div>
           </div>
-          <div className="mt-5 md:mt-12">
+          <div className="mt-4 min-w-0 md:mt-12">
             <QuickSearch vehicles={vehicles} />
           </div>
         </div>
@@ -113,7 +113,7 @@ export function HomePage() {
             <p className="text-[11px] tracking-[0.18em] text-gold uppercase md:text-xs md:tracking-[0.22em]">Sélection</p>
             <h2 className="mt-2 font-display text-[1.85rem] leading-none md:mt-3 md:text-5xl">Véhicules populaires</h2>
           </div>
-          <Link to="/acheter" className="text-sm font-semibold tracking-wide underline decoration-gold underline-offset-4">
+          <Link to="/acheter" className="inline-flex min-h-11 items-center text-sm font-semibold tracking-wide underline decoration-gold underline-offset-4">
             Voir toute la collection
           </Link>
         </div>
@@ -136,7 +136,7 @@ export function HomePage() {
               <p className="text-[11px] tracking-[0.18em] text-gold uppercase md:text-xs md:tracking-[0.22em]">Vente</p>
               <h2 className="mt-2 max-w-md font-display text-[1.85rem] leading-none md:mt-3 md:text-5xl">Acheter votre prochaine voiture.</h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-ivory/80 md:mt-4 md:leading-7">Des véhicules récents, présentés avec leur prix en FCFA et leurs caractéristiques.</p>
-              <ButtonLink to="/acheter" className="mt-5 w-fit md:mt-8">Découvrir la vente</ButtonLink>
+              <ButtonLink to="/acheter" className="mt-5 w-full sm:w-fit md:mt-8">Découvrir la vente</ButtonLink>
             </div>
           </article>
           <article className="relative min-h-[280px] md:min-h-[420px]">
@@ -146,7 +146,7 @@ export function HomePage() {
               <p className="text-[11px] tracking-[0.18em] text-gold uppercase md:text-xs md:tracking-[0.22em]">Location</p>
               <h2 className="mt-2 max-w-md font-display text-[1.85rem] leading-none md:mt-3 md:text-5xl">Louer une voiture en toute simplicité.</h2>
               <p className="mt-3 max-w-md text-sm leading-6 text-ivory/80 md:mt-4 md:leading-7">Choisissez vos dates, recevez une estimation, puis attendez notre confirmation.</p>
-              <ButtonLink to="/louer" className="mt-5 w-fit md:mt-8">Voir les locations</ButtonLink>
+              <ButtonLink to="/louer" className="mt-5 w-full sm:w-fit md:mt-8">Voir les locations</ButtonLink>
             </div>
           </article>
         </div>
@@ -190,7 +190,7 @@ export function HomePage() {
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-ivory/70 md:mt-4 md:leading-7">
             Écrivez-nous sur WhatsApp. Un conseiller {company.name} vous répond pour la vente ou la location.
           </p>
-          <ButtonAnchor href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" size="md" className="mt-6 md:mt-8 md:h-12 md:px-6 md:text-[15px]">
+          <ButtonAnchor href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" size="md" className="mt-6 w-full sm:w-auto md:mt-8 md:h-12 md:px-6 md:text-[15px]">
             Contacter sur WhatsApp
           </ButtonAnchor>
         </div>

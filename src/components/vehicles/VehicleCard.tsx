@@ -3,10 +3,11 @@ import { OfferBadge, VehicleStatusBadges } from '../ui/Badge'
 import { formatDailyPrice, formatMileage, formatPrice, vehicleTitle } from '../../lib/format'
 import { optimizedImageUrl } from '../../lib/images'
 import { catalogPrice, vehicleDetailPath } from '../../lib/offers'
+import { vehiclePrimaryImage } from '../../lib/vehicleImages'
 import type { OfferType, Vehicle } from '../../types'
 
 export function VehicleCard({ vehicle, offer }: { vehicle: Vehicle; offer: OfferType }) {
-  const image = vehicle.images.find((item) => item.is_primary) ?? vehicle.images[0]
+  const image = vehiclePrimaryImage(vehicle)
   const title = vehicleTitle(vehicle.brand, vehicle.model)
   const price = catalogPrice(vehicle, offer)
 
@@ -27,7 +28,7 @@ export function VehicleCard({ vehicle, offer }: { vehicle: Vehicle; offer: Offer
       </Link>
       <div className="flex flex-1 flex-col px-4 py-4 md:px-5 md:py-5">
         <p className="text-[11px] tracking-[0.16em] text-muted uppercase md:text-xs md:tracking-[0.18em]">{vehicle.brand}</p>
-        <h3 className="mt-1 font-display text-2xl leading-none font-medium md:text-3xl">{vehicle.model}</h3>
+        <h3 className="mt-1 font-display text-2xl leading-tight font-medium break-words md:text-3xl md:leading-none">{vehicle.model}</h3>
         <p className="mt-3 text-sm text-muted md:mt-4">
           {vehicle.year} · {formatMileage(vehicle.mileage)} · {vehicle.transmission}
         </p>
@@ -36,7 +37,7 @@ export function VehicleCard({ vehicle, offer }: { vehicle: Vehicle; offer: Offer
         </p>
         <Link
           to={vehicleDetailPath(vehicle, offer)}
-          className="mt-4 inline-flex text-sm font-semibold tracking-wide text-ink underline decoration-gold decoration-2 underline-offset-4 md:mt-5"
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold tracking-wide text-ink underline decoration-gold decoration-2 underline-offset-4 md:mt-4"
         >
           Voir les détails
         </Link>

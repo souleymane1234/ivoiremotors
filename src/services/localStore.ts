@@ -1,6 +1,7 @@
 import { demoVehicleCatalog as demoVehicles } from '../data/demoVehicles'
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from '../data/company'
 import { slugify } from '../lib/format'
+import { normalizeVehicleImages } from '../lib/vehicleImages'
 import type {
   AdminSession,
   ContactInput,
@@ -66,12 +67,10 @@ export const localStore = {
       ...input,
       id,
       slug: uniqueSlug(slugify(input.brand, input.model, input.year), vehicles),
-      images: input.images.map((image, index) => ({
+      images: normalizeVehicleImages(input.images, input.brand, input.model).map((image) => ({
         ...image,
         id: crypto.randomUUID(),
         vehicle_id: id,
-        sort_order: index,
-        is_primary: index === 0,
       })),
       created_at: timestamp,
       updated_at: timestamp,
@@ -89,12 +88,10 @@ export const localStore = {
       ...current,
       ...input,
       slug: uniqueSlug(slugify(input.brand, input.model, input.year), vehicles, id),
-      images: input.images.map((image, index) => ({
+      images: normalizeVehicleImages(input.images, input.brand, input.model).map((image) => ({
         ...image,
-        id: current.images[index]?.id ?? crypto.randomUUID(),
+        id: current.images.find((item) => item.url === image.url)?.id ?? crypto.randomUUID(),
         vehicle_id: id,
-        sort_order: index,
-        is_primary: index === 0,
       })),
       updated_at: new Date().toISOString(),
     }

@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes 
 import { cn } from '../../lib/format'
 
 const fieldClass =
-  'w-full rounded-sm border border-black/10 bg-white px-3 py-2.5 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20 md:px-3.5 md:py-3'
+  'min-h-11 w-full min-w-0 rounded-sm border border-black/10 bg-white px-3 py-2.5 text-base text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20 md:min-h-12 md:px-3.5 md:py-3 md:text-sm'
 
 export function Label({ children, htmlFor }: { children: string; htmlFor?: string }) {
   return (

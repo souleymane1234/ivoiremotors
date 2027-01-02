@@ -29,7 +29,7 @@ export function CatalogFilters({
     <div className="grid gap-4 bg-white p-5">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-2xl">Filtres</h2>
-        <button type="button" className="text-xs tracking-wide text-muted uppercase hover:text-ink" onClick={() => onChange({ ...filters, brand: '', model: '', minPrice: '', maxPrice: '', year: '', maxMileage: '', fuel: '', transmission: '', body: '' })}>
+        <button type="button" className="inline-flex min-h-11 items-center text-xs tracking-wide text-muted uppercase hover:text-ink" onClick={() => onChange({ ...filters, brand: '', model: '', minPrice: '', maxPrice: '', year: '', maxMileage: '', fuel: '', transmission: '', body: '' })}>
           Réinitialiser
         </button>
       </div>
@@ -49,11 +49,11 @@ export function CatalogFilters({
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor="min">{priceLabel} min.</Label>
+          <Label htmlFor="min">{`${priceLabel} min.`}</Label>
           <Input id="min" inputMode="numeric" value={filters.minPrice} onChange={(event) => set('minPrice', event.target.value)} />
         </div>
         <div>
-          <Label htmlFor="max">{priceLabel} max.</Label>
+          <Label htmlFor="max">{`${priceLabel} max.`}</Label>
           <Input id="max" inputMode="numeric" value={filters.maxPrice} onChange={(event) => set('maxPrice', event.target.value)} />
         </div>
       </div>

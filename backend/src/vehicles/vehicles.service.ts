@@ -110,7 +110,14 @@ export class VehiclesService {
   }
 
   private toImages(dto: VehicleDto) {
-    return dto.images.map((image, index) => ({
+    const primaryIndex = Math.max(
+      0,
+      dto.images.findIndex((image) => image.is_primary),
+    );
+    const ordered = dto.images.length
+      ? [dto.images[primaryIndex], ...dto.images.filter((_, index) => index !== primaryIndex)]
+      : [];
+    return ordered.map((image, index) => ({
       url: image.url,
       alt: image.alt || `${dto.brand} ${dto.model} — photo ${index + 1}`,
       sortOrder: index,

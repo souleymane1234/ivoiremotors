@@ -7,7 +7,7 @@ export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
       <img
         src="/logo.png"
         alt="Ivoire Motors — Vente et location"
-        className={cn('w-auto object-contain', size === 'lg' ? 'h-20' : 'h-12 lg:h-16')}
+        className={cn('w-auto max-w-[46vw] object-contain sm:max-w-none', size === 'lg' ? 'h-16 sm:h-20' : 'h-11 sm:h-12 lg:h-16')}
       />
     </Link>
   )

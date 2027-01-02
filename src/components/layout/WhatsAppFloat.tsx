@@ -25,7 +25,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noreferrer"
       className={cn(
-        'fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#128C7E] text-white shadow-lg transition hover:scale-105 lg:right-4 lg:bottom-4 lg:h-14 lg:w-14',
+        'fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#128C7E] text-white shadow-lg transition hover:scale-105 lg:right-4 lg:bottom-4 lg:h-14 lg:w-14',
         home && !pastHero && 'max-lg:hidden',
       )}
       aria-label="Contacter Ivoire Motors sur WhatsApp"

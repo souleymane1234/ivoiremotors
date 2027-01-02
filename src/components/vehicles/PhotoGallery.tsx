@@ -10,13 +10,18 @@ export function PhotoGallery({ images, title }: { images: VehicleImage[]; title:
 
   useEffect(() => {
     if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
       if (event.key === 'ArrowRight') setIndex((value) => (value + 1) % images.length)
       if (event.key === 'ArrowLeft') setIndex((value) => (value - 1 + images.length) % images.length)
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open, images.length])
 
   if (!current) {
@@ -28,8 +33,8 @@ export function PhotoGallery({ images, title }: { images: VehicleImage[]; title:
   }
 
   return (
-    <div>
-      <button type="button" className="relative block aspect-[16/10] w-full overflow-hidden bg-charcoal" onClick={() => setOpen(true)} aria-label="Agrandir la photo">
+    <div className="min-w-0 max-w-full">
+      <button type="button" className="relative block aspect-[16/10] w-full min-w-0 overflow-hidden bg-charcoal" onClick={() => setOpen(true)} aria-label="Agrandir la photo">
         <img src={optimizedImageUrl(current.url, 1600)} alt={current.alt || title} className="h-full w-full object-cover" />
         {images.length > 1 ? (
           <span className="absolute right-3 bottom-3 bg-ink/80 px-3 py-1 text-xs tracking-[0.14em] text-ivory uppercase">
@@ -38,11 +43,11 @@ export function PhotoGallery({ images, title }: { images: VehicleImage[]; title:
         ) : null}
       </button>
       {images.length > 1 ? (
-        <div className="mt-3 flex items-center gap-2">
-          <button type="button" className="border border-black/10 bg-white p-2" onClick={() => go(-1)} aria-label="Photo précédente">
+        <div className="mt-3 flex min-w-0 items-center gap-2">
+          <button type="button" className="hidden h-11 w-11 shrink-0 items-center justify-center border border-black/10 bg-white sm:inline-flex" onClick={() => go(-1)} aria-label="Photo précédente">
             <ChevronLeft size={18} />
           </button>
-          <div className="flex flex-1 gap-2 overflow-x-auto">
+          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
             {images.map((image, imageIndex) => (
               <button
                 key={image.id}
@@ -55,23 +60,24 @@ export function PhotoGallery({ images, title }: { images: VehicleImage[]; title:
               </button>
             ))}
           </div>
-          <button type="button" className="border border-black/10 bg-white p-2" onClick={() => go(1)} aria-label="Photo suivante">
+          <button type="button" className="hidden h-11 w-11 shrink-0 items-center justify-center border border-black/10 bg-white sm:inline-flex" onClick={() => go(1)} aria-label="Photo suivante">
             <ChevronRight size={18} />
           </button>
         </div>
       ) : null}
       {open ? (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/95 p-4">
-          <button type="button" className="absolute top-4 right-4 border border-white/20 p-2 text-white" onClick={() => setOpen(false)} aria-label="Fermer">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 px-3 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+          <button type="button" className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-3 inline-flex h-11 w-11 items-center justify-center border border-white/20 text-white" onClick={() => setOpen(false)} aria-label="Fermer">
             <X size={20} />
           </button>
           {images.length > 1 ? (
-            <>
-              <button type="button" className="absolute left-4 border border-white/20 p-2 text-white" onClick={() => go(-1)} aria-label="Photo précédente"><ChevronLeft size={22} /></button>
-              <button type="button" className="absolute right-4 border border-white/20 p-2 text-white" onClick={() => go(1)} aria-label="Photo suivante"><ChevronRight size={22} /></button>
-            </>
+            <div className="absolute inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] flex items-center justify-center gap-3">
+              <button type="button" className="inline-flex h-11 w-11 items-center justify-center border border-white/20 text-white" onClick={() => go(-1)} aria-label="Photo précédente"><ChevronLeft size={22} /></button>
+              <span className="min-w-16 text-center text-sm text-ivory">{index + 1} / {images.length}</span>
+              <button type="button" className="inline-flex h-11 w-11 items-center justify-center border border-white/20 text-white" onClick={() => go(1)} aria-label="Photo suivante"><ChevronRight size={22} /></button>
+            </div>
           ) : null}
-          <img src={optimizedImageUrl(current.url, 2000)} alt={current.alt || title} className="max-h-[88svh] max-w-full object-contain" />
+          <img src={optimizedImageUrl(current.url, 2000)} alt={current.alt || title} className="max-h-full max-w-full object-contain" />
         </div>
       ) : null}
     </div>

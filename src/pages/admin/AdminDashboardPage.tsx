@@ -26,19 +26,19 @@ export function AdminDashboardPage() {
   return (
     <>
       <Seo title="Tableau de bord | Admin Ivoire Motors" description="Administration Ivoire Motors" path="/admin" noIndex />
-      <h1 className="font-display text-5xl">Tableau de bord</h1>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <h1 className="font-display text-[1.85rem] leading-none md:text-5xl">Tableau de bord</h1>
+      <div className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:gap-4 xl:grid-cols-3">
         {stats.map((stat) => (
-          <article key={stat.label} className="bg-white p-5">
+          <article key={stat.label} className="bg-white p-4 md:p-5">
             <p className="text-xs tracking-[0.16em] text-muted uppercase">{stat.label}</p>
-            <p className="mt-3 font-display text-4xl">{stat.value}</p>
+            <p className="mt-2 font-display text-3xl md:mt-3 md:text-4xl">{stat.value}</p>
           </article>
         ))}
       </div>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-4">
         {links.map((item) => (
-          <Link key={item.to} to={item.to} className="bg-white p-6 transition hover:border-gold">
-            <h2 className="font-display text-3xl">{item.title}</h2>
+          <Link key={item.to} to={item.to} className="bg-white p-4 transition hover:border-gold md:p-6">
+            <h2 className="font-display text-2xl md:text-3xl">{item.title}</h2>
             <p className="mt-2 text-sm leading-6 text-muted">{item.text}</p>
           </Link>
         ))}

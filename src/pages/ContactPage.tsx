@@ -95,20 +95,20 @@ export function ContactPage() {
               <Textarea id="message" required minLength={4} value={message} onChange={(event) => setMessage(event.target.value)} />
             </div>
             {error ? <p className="text-sm text-red-700">{error}</p> : null}
-            <Button type="submit" className="w-fit justify-self-start" disabled={sending}>{sending ? 'Envoi…' : 'Envoyer'}</Button>
+            <Button type="submit" className="w-full sm:w-fit sm:justify-self-start" disabled={sending}>{sending ? 'Envoi…' : 'Envoyer'}</Button>
           </form>
         )}
         <aside className="bg-charcoal p-5 text-ivory md:p-6">
           <h2 className="font-display text-2xl md:text-3xl">Showroom</h2>
           <p className="mt-4 text-sm leading-7 text-ivory/75">{company.address}</p>
-          <p className="mt-4 text-sm">{company.phoneDisplay}</p>
-          <p className="text-sm">{company.email}</p>
+          <p className="mt-4 text-sm"><a href={telUrl()} className="inline-flex min-h-11 items-center hover:text-gold">{company.phoneDisplay}</a></p>
+          <p className="text-sm"><a href={`mailto:${company.email}`} className="inline-flex min-h-11 items-center break-all hover:text-gold">{company.email}</a></p>
           <ul className="mt-5 space-y-2 text-sm text-ivory/70">
             {company.hours.map((hour) => <li key={hour.days}>{hour.days} · {hour.time}</li>)}
           </ul>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <ButtonAnchor href={telUrl()} variant="primary">Appeler</ButtonAnchor>
-            <ButtonAnchor href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" variant="gold-ghost">WhatsApp</ButtonAnchor>
+          <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
+            <ButtonAnchor href={telUrl()} variant="primary" className="w-full sm:w-auto">Appeler</ButtonAnchor>
+            <ButtonAnchor href={whatsappUrl(generalInquiryMessage())} target="_blank" rel="noreferrer" variant="gold-ghost" className="w-full sm:w-auto">WhatsApp</ButtonAnchor>
           </div>
         </aside>
       </section>

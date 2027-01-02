@@ -42,7 +42,7 @@ interface AnchorButtonProps extends CommonProps {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-sm font-semibold tracking-wide transition duration-300 disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm font-semibold tracking-wide transition duration-300 disabled:cursor-not-allowed disabled:opacity-60'
 
 export function Button({ children, variant = 'primary', size = 'md', className, ...props }: ButtonProps) {
   return (

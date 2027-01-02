@@ -15,6 +15,8 @@ import type {
   VehicleStatus,
 } from '../../types'
 import { vehicleToInput } from '../../lib/offers'
+import { optimizedImageUrl } from '../../lib/images'
+import { orderedVehicleImages, primaryVehicleImage } from '../../lib/vehicleImages'
 import { VehicleVideo } from '../../components/vehicles/VehicleVideo'
 
 const emptyForm: VehicleInput = {
@@ -66,13 +68,73 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
   const { refresh } = useApp()
   const [form, setForm] = useState<VehicleInput>(initial)
   const [equipmentText, setEquipmentText] = useState(initial.equipment.join('\n'))
+  const [primaryFile, setPrimaryFile] = useState<File | null>(null)
+  const [primaryPreview, setPrimaryPreview] = useState<string | null>(null)
   const [files, setFiles] = useState<File[]>([])
+  const [filePreviews, setFilePreviews] = useState<string[]>([])
   const [videoFile, setVideoFile] = useState<File | null>(null)
+  const orderedImages = orderedVehicleImages(form.images)
+  const currentPrimary = primaryVehicleImage(orderedImages)
+  const complementaryImages = primaryFile
+    ? orderedImages
+    : orderedImages.filter((image) => image.url !== currentPrimary?.url)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   function update<K extends keyof VehicleInput>(key: K, value: VehicleInput[K]) {
     setForm((current) => ({ ...current, [key]: value }))
+  }
+
+  function replaceFilePreviews(nextFiles: File[]) {
+    setFilePreviews((current) => {
+      current.forEach((url) => URL.revokeObjectURL(url))
+      return nextFiles.map((file) => URL.createObjectURL(file))
+    })
+    setFiles(nextFiles)
+  }
+
+  function choosePrimaryFile(file: File | null) {
+    setPrimaryFile(file)
+    setPrimaryPreview((current) => {
+      if (current) URL.revokeObjectURL(current)
+      return file ? URL.createObjectURL(file) : null
+    })
+  }
+
+  function keepCurrentPrimaryAsComplement() {
+    if (!primaryFile) return
+    replaceFilePreviews([...files, primaryFile])
+    choosePrimaryFile(null)
+  }
+
+  function replacePrimaryFile(file: File | null) {
+    if (!file) return
+    keepCurrentPrimaryAsComplement()
+    choosePrimaryFile(file)
+  }
+
+  function addComplementaryFiles(nextFiles: File[]) {
+    if (!nextFiles.length) return
+    if (!primaryFile && !currentPrimary) {
+      const [first, ...rest] = nextFiles
+      choosePrimaryFile(first)
+      replaceFilePreviews([...files, ...rest])
+      return
+    }
+    replaceFilePreviews([...files, ...nextFiles])
+  }
+
+  function setPendingPrimary(index: number) {
+    const selected = files[index]
+    if (!selected) return
+    const remaining = files.filter((_, fileIndex) => fileIndex !== index)
+    if (primaryFile) remaining.push(primaryFile)
+    choosePrimaryFile(selected)
+    replaceFilePreviews(remaining)
+  }
+
+  function removePendingFile(index: number) {
+    replaceFilePreviews(files.filter((_, fileIndex) => fileIndex !== index))
   }
 
   async function onSubmit(event: FormEvent) {
@@ -90,8 +152,8 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
         rental_daily_price: form.for_rent ? form.rental_daily_price : null,
         equipment: equipmentText.split('\n').map((item) => item.trim()).filter(Boolean),
       }
-      if (isEdit && vehicleId) await api.updateVehicle(vehicleId, payload, files)
-      else await api.createVehicle(payload, files)
+      if (isEdit && vehicleId) await api.updateVehicle(vehicleId, payload, files, primaryFile)
+      else await api.createVehicle(payload, files, primaryFile)
       await refresh()
       navigate('/admin/vehicules')
     } catch (err) {
@@ -101,8 +163,21 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
     }
   }
 
+  function setPrimaryImage(url: string) {
+    keepCurrentPrimaryAsComplement()
+    update(
+      'images',
+      form.images.map((image) => ({ ...image, is_primary: image.url === url })),
+    )
+  }
+
   function removeImage(url: string) {
-    update('images', form.images.filter((image) => image.url !== url))
+    const remaining = form.images.filter((image) => image.url !== url)
+    const nextPrimary = remaining.find((image) => image.is_primary) ?? remaining[0]
+    update(
+      'images',
+      remaining.map((image) => ({ ...image, is_primary: image.url === nextPrimary?.url })),
+    )
   }
 
   return (
@@ -113,8 +188,8 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
         path={isEdit ? `/admin/vehicules/${vehicleId}` : '/admin/vehicules/nouveau'}
         noIndex
       />
-      <h1 className="font-display text-5xl">{isEdit ? 'Modifier le véhicule' : 'Ajouter un véhicule'}</h1>
-      <form onSubmit={onSubmit} className="mt-6 grid gap-4 bg-white p-6">
+      <h1 className="font-display text-[1.85rem] leading-tight md:text-5xl">{isEdit ? 'Modifier le véhicule' : 'Ajouter un véhicule'}</h1>
+      <form onSubmit={onSubmit} className="mt-5 grid gap-4 bg-white p-4 md:mt-6 md:p-6">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <Label htmlFor="brand">Marque</Label>
@@ -207,16 +282,16 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
               <option value="rented">Loué</option>
             </Select>
           </div>
-          <label className="flex items-center gap-2 pt-7 text-sm font-medium">
-            <input type="checkbox" checked={form.for_sale} onChange={(event) => update('for_sale', event.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:pt-7">
+            <input type="checkbox" className="h-4 w-4" checked={form.for_sale} onChange={(event) => update('for_sale', event.target.checked)} />
             Proposé à la vente
           </label>
-          <label className="flex items-center gap-2 pt-7 text-sm font-medium">
-            <input type="checkbox" checked={form.for_rent} onChange={(event) => update('for_rent', event.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:pt-7">
+            <input type="checkbox" className="h-4 w-4" checked={form.for_rent} onChange={(event) => update('for_rent', event.target.checked)} />
             Proposé à la location
           </label>
-          <label className="flex items-center gap-2 pt-7 text-sm font-medium">
-            <input type="checkbox" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:col-span-2 md:pt-0">
+            <input type="checkbox" className="h-4 w-4" checked={form.featured} onChange={(event) => update('featured', event.target.checked)} />
             Mettre en vedette sur l’accueil
           </label>
         </div>
@@ -230,16 +305,80 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
           <Textarea id="equipment" value={equipmentText} onChange={(event) => setEquipmentText(event.target.value)} />
         </div>
         <div>
-          <Label htmlFor="photos">Photos</Label>
-          <Input id="photos" type="file" accept="image/*" multiple onChange={(event) => setFiles(Array.from(event.target.files ?? []))} />
-          {form.images.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {form.images.map((image) => (
-                <div key={image.url} className="relative">
-                  <img src={image.url} alt={image.alt} className="h-20 w-28 rounded-lg object-cover" />
-                  <button type="button" className="absolute top-1 right-1 rounded-full bg-white px-2 text-xs" onClick={() => removeImage(image.url)}>
-                    Retirer
-                  </button>
+          <Label htmlFor="primary_photo">{primaryPreview || currentPrimary ? 'Remplacer l’image principale' : 'Image principale'}</Label>
+          <Input
+            id="primary_photo"
+            type="file"
+            accept="image/*"
+            onChange={(event) => {
+              replacePrimaryFile(event.target.files?.[0] ?? null)
+              event.target.value = ''
+            }}
+          />
+          <p className="mt-2 text-xs text-muted">
+            Cliquez une photo déjà ajoutée pour la choisir comme principale. Un remplacement conserve l’ancienne photo en complément.
+          </p>
+          {primaryPreview || currentPrimary ? (
+            <div className="relative mt-3 w-full max-w-sm">
+              <img
+                src={primaryPreview ?? optimizedImageUrl(currentPrimary!.url, 600)}
+                alt={currentPrimary?.alt || 'Image principale'}
+                className="aspect-[16/10] w-full rounded-lg object-cover"
+              />
+              <span className="absolute top-2 left-2 bg-ink px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-ivory uppercase">
+                Principale
+              </span>
+              {primaryFile ? (
+                <button type="button" className="absolute top-2 right-2 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold" onClick={() => choosePrimaryFile(null)}>
+                  Retirer
+                </button>
+              ) : currentPrimary ? (
+                <button type="button" className="absolute top-2 right-2 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold" onClick={() => removeImage(currentPrimary.url)}>
+                  Retirer
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <div>
+          <Label htmlFor="photos">Photos complémentaires</Label>
+          <Input
+            id="photos"
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(event) => {
+              addComplementaryFiles(Array.from(event.target.files ?? []))
+              event.target.value = ''
+            }}
+          />
+          <p className="mt-2 text-xs text-muted">Ces photos viennent en complément. Vous pouvez en choisir une comme principale sans la supprimer.</p>
+          {complementaryImages.length > 0 || filePreviews.length > 0 ? (
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+              {complementaryImages.map((image) => (
+                <div key={image.url} className="min-w-0">
+                  <img src={optimizedImageUrl(image.url, 300)} alt={image.alt} className="aspect-[4/3] w-full rounded-lg object-cover sm:h-24 sm:w-32" />
+                  <div className="mt-2 grid grid-cols-2 gap-1">
+                    <button type="button" className="inline-flex min-h-10 items-center justify-center bg-ivory px-2 text-xs font-semibold" onClick={() => setPrimaryImage(image.url)}>
+                      Principale
+                    </button>
+                    <button type="button" className="inline-flex min-h-10 items-center justify-center px-2 text-xs font-semibold text-red-700" onClick={() => removeImage(image.url)}>
+                      Retirer
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {filePreviews.map((preview, index) => (
+                <div key={preview} className="min-w-0">
+                  <img src={preview} alt={`Nouvelle photo ${index + 1}`} className="aspect-[4/3] w-full rounded-lg object-cover sm:h-24 sm:w-32" />
+                  <div className="mt-2 grid grid-cols-2 gap-1">
+                    <button type="button" className="inline-flex min-h-10 items-center justify-center bg-ivory px-2 text-xs font-semibold" onClick={() => setPendingPrimary(index)}>
+                      Principale
+                    </button>
+                    <button type="button" className="inline-flex min-h-10 items-center justify-center px-2 text-xs font-semibold text-red-700" onClick={() => removePendingFile(index)}>
+                      Retirer
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -265,16 +404,16 @@ function VehicleForm({ vehicleId, initial }: { vehicleId?: string; initial: Vehi
           {form.video_url ? (
             <div className="mt-4">
               <VehicleVideo url={form.video_url} title={`${form.brand} ${form.model}`.trim() || 'véhicule'} compact />
-              <button type="button" className="mt-3 text-sm underline" onClick={() => update('video_url', null)}>
+              <button type="button" className="mt-3 inline-flex min-h-11 items-center text-sm underline" onClick={() => update('video_url', null)}>
                 Retirer la vidéo
               </button>
             </div>
           ) : null}
         </div>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <div className="flex gap-3">
-          <Button type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
-          <Button type="button" variant="ghost" onClick={() => navigate('/admin/vehicules')}>Annuler</Button>
+        <div className="grid gap-2 sm:flex sm:gap-3">
+          <Button type="submit" className="w-full sm:w-auto" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => navigate('/admin/vehicules')}>Annuler</Button>
         </div>
       </form>
     </>

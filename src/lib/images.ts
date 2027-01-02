@@ -1,3 +1,5 @@
+import { API_URL } from './apiUrl'
+
 const MAX_WIDTH = 1600
 const QUALITY = 0.82
 
@@ -46,8 +48,8 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   })
 }
 
-function resolveMediaUrl(url: string): string {
-  const api = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+export function resolveMediaUrl(url: string): string {
+  const api = API_URL
   if (!api || !url.includes('/uploads/')) return url
   try {
     const parsed = new URL(url, api)

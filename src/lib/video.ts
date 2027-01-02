@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from './images'
+
 export type ParsedVideo =
   | { kind: 'youtube'; src: string }
   | { kind: 'vimeo'; src: string }
@@ -19,7 +21,7 @@ function vimeoId(url: URL): string | null {
 }
 
 export function parseVideoUrl(value: string | null | undefined): ParsedVideo | null {
-  const raw = value?.trim()
+  const raw = value?.trim() ? resolveMediaUrl(value.trim()) : ''
   if (!raw) return null
 
   if (raw.startsWith('/') || raw.startsWith('blob:') || raw.startsWith('data:video/')) {

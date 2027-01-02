@@ -10,25 +10,14 @@ import type {
 } from '../types'
 import { localStore } from './localStore'
 
-const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? ''
+import { API_URL } from '../lib/apiUrl'
 const TOKEN_KEY = 'im_admin_token'
 const SESSION_KEY = 'im_admin_session'
-const REQUEST_TIMEOUT_MS = 4000
-const FALLBACK_KEY = 'im_api_fallback'
+const REQUEST_TIMEOUT_MS = 15000
 
 export const isApiConfigured = Boolean(API_URL)
 
-let localFallback = !isApiConfigured || sessionStorage.getItem(FALLBACK_KEY) === '1'
-
-function enableLocalFallback() {
-  localFallback = true
-  sessionStorage.setItem(FALLBACK_KEY, '1')
-}
-
-function disableLocalFallback() {
-  localFallback = false
-  sessionStorage.removeItem(FALLBACK_KEY)
-}
+const UNAVAILABLE_MESSAGE = 'Le serveur est momentanément indisponible. Réessayez dans un instant.'
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY)
@@ -45,7 +34,7 @@ function clearSession() {
 }
 
 function shouldUseLocalData() {
-  return !isApiConfigured || localFallback
+  return !isApiConfigured
 }
 
 async function request<T>(path: string, options: RequestInit & { timeoutMs?: number } = {}): Promise<T> {
@@ -61,8 +50,12 @@ async function request<T>(path: string, options: RequestInit & { timeoutMs?: num
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
   try {
-    const response = await fetch(`${API_URL}${path}`, { ...fetchOptions, headers, signal: controller.signal })
+    const response = await fetch(`${API_URL}${path}`, { ...fetchOptions, headers, signal: controller.signal }).catch(() => {
+      throw new Error(UNAVAILABLE_MESSAGE)
+    })
     const data = await response.json().catch(() => null)
+
+    if (response.status >= 500) throw new Error(UNAVAILABLE_MESSAGE)
 
     if (!response.ok) {
       const message = Array.isArray(data?.message) ? data.message.join(', ') : data?.message
@@ -77,12 +70,6 @@ async function request<T>(path: string, options: RequestInit & { timeoutMs?: num
   }
 }
 
-function isAuthFailure(error: unknown) {
-  const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status?: number }).status) : 0
-  const message = error instanceof Error ? error.message : ''
-  return status === 401 || /identifiants incorrects/i.test(message)
-}
-
 function isClientFailure(error: unknown) {
   const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status?: number }).status) : 0
   return status >= 400 && status < 500
@@ -90,15 +77,7 @@ function isClientFailure(error: unknown) {
 
 async function fromApiOrLocal<T>(apiCall: () => Promise<T>, localCall: () => T | Promise<T>): Promise<T> {
   if (!isApiConfigured) return localCall()
-  try {
-    const result = await apiCall()
-    disableLocalFallback()
-    return result
-  } catch (error) {
-    if (isClientFailure(error)) throw error
-    enableLocalFallback()
-    return localCall()
-  }
+  return apiCall()
 }
 
 // L’API refuse plus de 12 fichiers par requête (FilesInterceptor).
@@ -260,20 +239,13 @@ export const api = {
 
   async login(email: string, password: string): Promise<AdminSession> {
     if (!isApiConfigured) return localStore.login(email, password)
-    try {
-      const result = await request<AdminSession & { token: string }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-      const session = { email: result.email, name: result.name }
-      saveSession(session, result.token)
-      disableLocalFallback()
-      return session
-    } catch (error) {
-      if (isAuthFailure(error) || isClientFailure(error)) throw error
-      enableLocalFallback()
-      return localStore.login(email, password)
-    }
+    const result = await request<AdminSession & { token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+    const session = { email: result.email, name: result.name }
+    saveSession(session, result.token)
+    return session
   },
 
   async logout(): Promise<void> {
@@ -287,21 +259,12 @@ export const api = {
 
   async getSession(): Promise<AdminSession | null> {
     if (!isApiConfigured) return localStore.getSession()
-    if (!getToken()) {
-      if (shouldUseLocalData()) return localStore.getSession()
-      return null
-    }
+    if (!getToken()) return null
     try {
-      const session = await request<AdminSession>('/auth/me')
-      disableLocalFallback()
-      return session
+      return await request<AdminSession>('/auth/me')
     } catch (error) {
-      if (isClientFailure(error)) {
-        clearSession()
-        return null
-      }
-      enableLocalFallback()
-      return localStore.getSession()
+      if (isClientFailure(error)) clearSession()
+      return null
     }
   },
 }

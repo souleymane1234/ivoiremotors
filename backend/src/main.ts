@@ -25,7 +25,7 @@ async function bootstrap() {
   );
   app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
-  await app.listen(config.get<number>('PORT') ?? 3000);
+  await app.listen(config.get<number>('PORT') ?? 4400);
 }
 await bootstrap();
 
